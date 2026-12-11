@@ -10,6 +10,7 @@
     "aiLanguageModelOriginTrial",
     "scripting"
   ],
+  "host_permissions": ["https://scholar.google.com/*"],
   "background": {
     "service_worker": "background.js"
   },
@@ -18,9 +19,10 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://scholar.google.com/*", "https://*.pdf"],
+      "matches": ["https://scholar.google.com/*"],
       "js": ["content/content.js"],
-      "css": ["content/content.css"]
+      "css": ["content/content.css"],
+      "run_at": "document_idle"
     }
   ],
   "icons": {

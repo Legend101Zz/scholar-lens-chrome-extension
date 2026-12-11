@@ -20,12 +20,13 @@ class PaperExtractor {
   extractScholarPage() {
     const papers = Array.from(document.querySelectorAll(".gs_ri")).map(
       (paper) => ({
-        title: paper.querySelector(".gs_rt")?.textContent,
-        authors: paper.querySelector(".gs_a")?.textContent,
-        abstract: paper.querySelector(".gs_rs")?.textContent,
-        citations: paper
-          .querySelector(".gs_fl")
-          ?.textContent.match(/Cited by (\d+)/)?.[1],
+        title: paper.querySelector(".gs_rt")?.textContent?.trim(),
+        authors: paper.querySelector(".gs_a")?.textContent?.trim(),
+        abstract: paper.querySelector(".gs_rs")?.textContent?.trim(),
+        citations:
+          paper
+            .querySelector(".gs_fl")
+            ?.textContent?.match(/Cited by (\d+)/)?.[1] ?? null,
       })
     );
 

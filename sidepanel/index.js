@@ -34,34 +34,53 @@ class SidePanel {
 
   updateContent(data) {
     if (data.summary) {
-      document.querySelector(".summary-content").innerHTML = marked.parse(
-        data.summary
-      );
+      this.renderMarkdown(".summary-content", data.summary);
     }
-    if (data.methodology) {
-      document.querySelector(".methodology-content").innerHTML = marked.parse(
-        data.methodology
-      );
+    if (data.analysis) {
+      this.renderMarkdown(".methodology-content", data.analysis);
     }
-    if (data.citations) {
+    if (data.citations && data.citations.length > 0) {
       this.updateCitations(data.citations);
     }
     document.querySelector(".loading").hidden = true;
   }
 
+  // marked is loaded from the CDN in index.html. Guard anyway so a blocked
+  // script shows the raw markdown instead of throwing.
+  renderMarkdown(selector, markdown) {
+    const target = document.querySelector(selector);
+    if (!target) return;
+    if (typeof marked === "undefined" || typeof marked.parse !== "function") {
+      target.textContent = markdown;
+      return;
+    }
+    target.innerHTML = DOMPurify.sanitize(marked.parse(markdown));
+  }
+
   updateCitations(citations) {
-    const citationsHtml = citations
-      .map(
-        (citation) => `
-        <div class="citation-card">
-          <h3>${citation.title}</h3>
-          <p>${citation.authors}</p>
-          <p>Cited by: ${citation.citedBy}</p>
-        </div>
-      `
-      )
-      .join("");
-    document.querySelector(".citations-content").innerHTML = citationsHtml;
+    const container = document.querySelector(".citations-content");
+    if (!container) return;
+
+    container.textContent = "";
+    citations.forEach((citation) => {
+      const card = document.createElement("div");
+      card.className = "citation-card";
+
+      const title = document.createElement("h3");
+      title.textContent = citation.title ?? "Untitled paper";
+
+      const authors = document.createElement("p");
+      authors.textContent = citation.authors ?? "Unknown authors";
+
+      const citedBy = document.createElement("p");
+      citedBy.textContent =
+        citation.citations != null
+          ? `Cited by ${citation.citations}`
+          : "Cited by 0";
+
+      card.append(title, authors, citedBy);
+      container.appendChild(card);
+    });
   }
 }
 
